@@ -1,0 +1,22 @@
+# Build outputs & objects
+/comm_obj/
+/libcomm.a
+/nes_fb
+/nes_fb.gz
+*.o
+*.a
+
+# Upstream core checkout (fetched by Makefile at pinned commit)
+/libretro-fceumm/
+
+# User-supplied ROMs (never commit)
+/roms/
+*.nes
+*.fds
+*.unf
+
+# Editor & temp files
+*~
+*.swp
+*.swo
+.DS_Store

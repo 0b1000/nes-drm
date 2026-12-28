@@ -1,22 +1,26 @@
 # Standalone Makefile for nes_drm (libretro-fceumm + DRM/fbdev + ALSA + evdev)
 
-MAINLINE_DIR ?= ../t153-mainline
-BR2_OUT      ?= $(MAINLINE_DIR)/out/buildroot
-SYSROOT      ?= $(BR2_OUT)/staging
-CROSS_COMPILE ?= $(BR2_OUT)/host/bin/arm-none-linux-gnueabihf-
+# Optional cross-compile overrides (leave empty for native builds):
+# CROSS_COMPILE ?= arm-linux-gnueabihf-
+# SYSROOT       ?= /path/to/sysroot
+# ARCH_FLAGS    ?= -marm -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard
+# FCEUMM_PLAT   ?= rpi2
+CROSS_COMPILE ?=
+SYSROOT       ?=
+SYSROOT_FLAG  := $(if $(SYSROOT),--sysroot=$(SYSROOT))
 
 CC    := $(CROSS_COMPILE)gcc
 AR    := $(CROSS_COMPILE)ar
 STRIP := $(CROSS_COMPILE)strip
 
-ARCH_FLAGS ?= -marm -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard
-CFLAGS     ?= -O2 -Wall -Wextra -Wno-format-truncation $(ARCH_FLAGS) --sysroot=$(SYSROOT)
-COMM_CFLAGS = -O2 $(ARCH_FLAGS) --sysroot=$(SYSROOT) -I$(COMM_DIR)/include -D__LIBRETRO__
+ARCH_FLAGS ?=
+CFLAGS     ?= -O2 -Wall -Wextra -Wno-format-truncation $(ARCH_FLAGS) $(SYSROOT_FLAG)
+COMM_CFLAGS = -O2 $(ARCH_FLAGS) $(SYSROOT_FLAG) -I$(COMM_DIR)/include -D__LIBRETRO__
 
 FCEUMM_REPO   ?= https://github.com/libretro/libretro-fceumm.git
 FCEUMM_COMMIT ?= 61d40c7
 FCEUMM_DIR    ?= libretro-fceumm
-FCEUMM_PLAT   ?= rpi2
+FCEUMM_PLAT   ?= unix
 FCEUMM_LIB    := $(FCEUMM_DIR)/libfceumm.a
 COMM_DIR      := $(FCEUMM_DIR)/src/drivers/libretro/libretro-common
 

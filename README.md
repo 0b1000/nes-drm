@@ -1,6 +1,6 @@
 # nes-drm
 
-Minimal Linux NES emulator frontend wrapping [`libretro-fceumm`](https://github.com/libretro/libretro-fceumm) directly on top of **DRM dumb buffer / fbdev**, **ALSA**, and **evdev** (zero SDL2/X11/Wayland dependencies). Built and tested on the Allwinner T153 (`ATK-DLT153S`, `480x480` USB display + UAC2 speaker + BEITONG/XInput gamepad).
+Minimal Linux NES emulator frontend wrapping [`libretro-fceumm`](https://github.com/libretro/libretro-fceumm) directly on top of **DRM dumb buffer / fbdev**, **ALSA**, and **evdev** (zero SDL2/X11/Wayland dependencies).
 
 ## Features
 
@@ -11,18 +11,20 @@ Minimal Linux NES emulator frontend wrapping [`libretro-fceumm`](https://github.
 
 ## Build
 
-By default `Makefile` cross-compiles for ARMv7 Cortex-A7 using `../t153-mainline/out/buildroot`:
+Native build (requires `gcc`, `make`, `git`, and ALSA dev headers such as `libasound2-dev`):
 
 ```bash
 make                # clones libretro-fceumm @ 61d40c7 if missing, builds & strips ./nes_drm
 ```
 
-Override toolchain/sysroot or reuse an existing checkout:
+Cross-compile example (ARMv7 Cortex-A7 hard-float):
 
 ```bash
-make FCEUMM_DIR=/path/to/libretro-fceumm \
-     CROSS_COMPILE=arm-none-linux-gnueabihf- \
-     SYSROOT=/path/to/sysroot
+make CROSS_COMPILE=arm-linux-gnueabihf- \
+     SYSROOT=/path/to/sysroot \
+     ARCH_FLAGS="-marm -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard" \
+     FCEUMM_PLAT=rpi2 \
+     FCEUMM_DIR=/path/to/libretro-fceumm
 ```
 
 ## Usage

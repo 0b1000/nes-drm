@@ -1,4 +1,4 @@
-# Standalone Makefile for nes_fb (libretro-fceumm + DRM/fbdev + ALSA + evdev)
+# Standalone Makefile for nes_drm (libretro-fceumm + DRM/fbdev + ALSA + evdev)
 
 MAINLINE_DIR ?= ../t153-mainline
 BR2_OUT      ?= $(MAINLINE_DIR)/out/buildroot
@@ -44,7 +44,7 @@ JOBS ?= $(shell nproc)
 
 .PHONY: all fetch clean distclean
 
-all: nes_fb
+all: nes_drm
 
 fetch: $(FCEUMM_DIR)/Makefile.libretro
 
@@ -68,14 +68,14 @@ comm_obj/%.o: $(FCEUMM_DIR)/Makefile.libretro
 $(COMM_LIB): $(COMM_OBJS)
 	$(AR) rcs $@ $^
 
-nes_fb: nes_fb.c $(FCEUMM_LIB) $(COMM_LIB)
+nes_drm: nes_drm.c $(FCEUMM_LIB) $(COMM_LIB)
 	$(CC) $(CFLAGS) -I$(COMM_DIR)/include $< \
 		-Wl,--start-group $(FCEUMM_LIB) $(COMM_LIB) -Wl,--end-group \
 		-lasound -lm -lpthread -lrt -ldl -o $@
 	$(STRIP) $@
 
 clean:
-	rm -rf comm_obj $(COMM_LIB) nes_fb nes_fb.gz
+	rm -rf comm_obj $(COMM_LIB) nes_drm nes_drm.gz
 	@if [ -f $(FCEUMM_DIR)/Makefile.libretro ]; then \
 		$(MAKE) -C $(FCEUMM_DIR) -f Makefile.libretro clean; \
 	fi

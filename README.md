@@ -1,4 +1,4 @@
-# nes-fb
+# nes-drm
 
 Minimal Linux NES emulator frontend wrapping [`libretro-fceumm`](https://github.com/libretro/libretro-fceumm) directly on top of **DRM dumb buffer / fbdev**, **ALSA**, and **evdev** (zero SDL2/X11/Wayland dependencies). Built and tested on the Allwinner T153 (`ATK-DLT153S`, `480x480` USB display + UAC2 speaker + BEITONG/XInput gamepad).
 
@@ -14,7 +14,7 @@ Minimal Linux NES emulator frontend wrapping [`libretro-fceumm`](https://github.
 By default `Makefile` cross-compiles for ARMv7 Cortex-A7 using `../t153-mainline/out/buildroot`:
 
 ```bash
-make                # clones libretro-fceumm @ 61d40c7 if missing, builds & strips ./nes_fb
+make                # clones libretro-fceumm @ 61d40c7 if missing, builds & strips ./nes_drm
 ```
 
 Override toolchain/sysroot or reuse an existing checkout:
@@ -30,7 +30,7 @@ make FCEUMM_DIR=/path/to/libretro-fceumm \
 Supply your own `.nes` ROM files (ROMs are **not** included in this repository):
 
 ```bash
-./nes_fb [--dev /dev/dri/card0|/dev/fb0] [--audio hw:1,0|--no-audio] [--frames N] <rom1.nes> [rom2.nes ...]
+./nes_drm [--dev /dev/dri/card0|/dev/fb0] [--audio hw:1,0|--no-audio] [--frames N] <rom1.nes> [rom2.nes ...]
 ```
 
 ### Controls (US / Xbox Layout)
@@ -48,4 +48,4 @@ Supply your own `.nes` ROM files (ROMs are **not** included in this repository):
 
 ## License
 
-- `nes_fb.c` is provided as-is; see upstream [`libretro-fceumm`](https://github.com/libretro/libretro-fceumm) for core licensing terms (GPL-2.0).
+- `nes_drm.c` is provided as-is; see upstream [`libretro-fceumm`](https://github.com/libretro/libretro-fceumm) for core licensing terms (GPL-2.0).

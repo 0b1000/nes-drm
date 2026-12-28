@@ -1,8 +1,8 @@
 # Build outputs & objects
 /comm_obj/
 /libcomm.a
-/nes_fb
-/nes_fb.gz
+/nes_drm
+/nes_drm.gz
 *.o
 *.a
 

@@ -528,15 +528,17 @@ fail_dumb: {
 }
 
 static int fb_init(const char *path) {
-    if (strncmp(path, "/dev/dri/", 9) == 0)
+    if (!path) {
+        if (access("/dev/dri/card0", R_OK | W_OK) == 0)
+            return drm_init("/dev/dri/card0");
+        path = "/dev/fb0";
+        printf("video: /dev/dri/card0 unavailable, falling back to %s\n", path);
+        fflush(stdout);
+    } else if (strncmp(path, "/dev/dri/", 9) == 0) {
         return drm_init(path);
+    }
 
     g_fb_fd = open(path, O_RDWR);
-    if (g_fb_fd < 0 && strcmp(path, "/dev/fb0") == 0 && access("/dev/dri/card0", R_OK | W_OK) == 0) {
-        printf("fb: %s absent, falling back to DRM /dev/dri/card0\n", path);
-        fflush(stdout);
-        return drm_init("/dev/dri/card0");
-    }
     if (g_fb_fd < 0) {
         fprintf(stderr, "fb: open %s failed: %s\n", path, strerror(errno));
         return -1;
@@ -1279,14 +1281,14 @@ static bool load_rom(const char *path, uint8_t **out_buf) {
 }
 
 int main(int argc, char **argv) {
-    const char *fb_dev = "/dev/fb0";
+    const char *disp_dev = NULL;
     const char *roms[16];
     int num_roms = 0;
     uint64_t max_frames = 0;
 
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--fb") == 0 && i + 1 < argc)
-            fb_dev = argv[++i];
+        if ((strcmp(argv[i], "--dev") == 0 || strcmp(argv[i], "--fb") == 0) && i + 1 < argc)
+            disp_dev = argv[++i];
         else if (strcmp(argv[i], "--audio") == 0 && i + 1 < argc)
             g_audio_dev = argv[++i];
         else if (strcmp(argv[i], "--no-audio") == 0)
@@ -1298,7 +1300,7 @@ int main(int argc, char **argv) {
     }
 
     if (num_roms == 0) {
-        fprintf(stderr, "usage: %s [--fb /dev/fb0] [--audio hw:1,0|--no-audio] [--frames N] <rom.nes> [rom2.nes ...]\n", argv[0]);
+        fprintf(stderr, "usage: %s [--dev /dev/dri/card0|/dev/fb0] [--audio hw:1,0|--no-audio] [--frames N] <rom.nes> [rom2.nes ...]\n", argv[0]);
         return 1;
     }
 
@@ -1307,7 +1309,7 @@ int main(int argc, char **argv) {
     signal(SIGUSR1, on_sig);
     signal(SIGUSR2, on_sig);
 
-    if (fb_init(fb_dev) < 0)
+    if (fb_init(disp_dev) < 0)
         return 1;
 
     if (!g_audio_disabled) {
